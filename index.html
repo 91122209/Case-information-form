@@ -41,7 +41,7 @@ button{font:inherit;cursor:pointer}
 <header class="bar">
   <h1 id="h1">失智共照基本資料</h1>
   <div class="tabs" role="tablist">
-    <button id="tFull" role="tab" aria-selected="true">完整個案資料填寫</button>
+    <button id="tFull" role="tab" aria-selected="true">完整個案資料</button>
     <button id="tCon" role="tab" aria-selected="false">單純只有同意書</button>
   </div>
   <div class="subs" id="sub" role="tablist" hidden>
@@ -52,7 +52,6 @@ button{font:inherit;cursor:pointer}
   <div class="acts">
     <button class="btn p" id="bPdf">下載 PDF</button>
     <button class="btn p" id="bDoc">下載 Word</button>
-    <button class="btn" id="bSave">存成資料檔</button>
     <button class="btn" id="bOpen">開啟資料檔</button>
     <button class="btn" id="bClr">清空表單</button>
     <input type="file" id="fOpen" accept=".json,application/json" hidden>
@@ -507,10 +506,21 @@ const fname=ext=>{const n=(state.h_name||'').replace(/[^\p{L}\p{N} ._-]/gu,'').t
 let dl=null;
 const anchorSave=async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}};
 async function saveFile(filename,data){
-  if(!dl){msg('這個檢視無法下載檔案，請在 claude.ai 開啟此頁再試。');return}
-  try{await dl.save({filename,data});msg('已下載：'+filename)}
-  catch(e){msg(e&&e.code==='declined'?'已取消下載。':'下載未完成（'+(e&&e.code||e)+'）')}
+  if(!dl){msg('這個檢視無法下載檔案，請在 claude.ai 開啟此頁再試。內容仍保留在頁面上。');return false}
+  try{await dl.save({filename,data});msg('已下載：'+filename);return true}
+  catch(e){msg((e&&e.code==='declined'?'已取消下載。':'下載未完成（'+(e&&e.code||e)+'）。')+'填寫內容仍保留，可以再試一次。');return false}
 }
+/* after a successful download: start a blank form, but keep one undo */
+const UNDO='dmcase_undo';
+async function finishDownload(filename){
+  const n=(state.h_name||'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'未填姓名',d=new Date(),jn=`個案資料_${n}_${d.getFullYear()-1911}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+  const ok=await saveFile(jn,JSON.stringify({v:1,state},null,1));clearAfter(filename+(ok?'、'+jn:''),ok)}
+function clearAfter(filename,jsonOk){
+  try{localStorage.setItem(UNDO,JSON.stringify(state))}catch(e){}
+  const keep=state;state={};checking=false;paint();store.set(state);
+  const m=$('msg');m.textContent='已下載：'+filename+'。'+(jsonOk===false?'（資料檔沒有存到）':'')+'表單已清空，可以填寫下一位個案。';
+  const b=document.createElement('button');b.className='btn';b.style.marginLeft='10px';b.style.minHeight='32px';b.style.padding='2px 10px';b.textContent='復原剛才的資料';
+  b.onclick=()=>{state=keep;paint();store.set(state);msg('已復原剛才的資料。')};m.appendChild(b);scrollTo(0,0)}
 
 const TT={p1:'封面',p2:'個案服務申請書',p3:'個案基本資料',p4:'聯絡人／照顧者',p5:'知情同意書（個案）',p6:'知情同意書（個案）',p7:'知情同意書（照顧者）',p8:'知情同意書（照顧者）'};
 const okId=v=>{v=(v||'').trim().toUpperCase();if(!/^[A-Z][1289]\d{8}$/.test(v))return false;const L='ABCDEFGHJKLMNPQRSTUVXYWZIO'.indexOf(v[0])+10;
@@ -557,8 +567,8 @@ async function makePdf(){
         pdf.addImage(sl.toDataURL('image/jpeg',0.88),'JPEG',0,y?M*mmpx:0,210,(end-y)*mmpx);y=end}
     }
     const blob=pdf.output('blob');busy('');$('ex').innerHTML='';
-    await saveFile(fname('pdf'),blob);
-  }catch(e){busy('');msg('PDF 產生失敗：'+e.message)}
+    const fn=fname('pdf');if(await saveFile(fn,blob))await finishDownload(fn);
+  }catch(e){busy('');msg('PDF 產生失敗：'+e.message+'（可能是網路斷線）。填寫內容都還在，網路恢復後再按一次下載。')}
 }
 
 /* ---------- Word: fill the original template ---------- */
@@ -716,15 +726,15 @@ async function makeDocx(){
     zip.file('word/document.xml',SER.serializeToString(doc));zip.file('word/header1.xml',SER.serializeToString(hd));
     zip.file('word/_rels/document.xml.rels',SER.serializeToString(rels));zip.file('[Content_Types].xml',SER.serializeToString(ct));
     const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-    busy('');await saveFile(fname('docx'),blob);
-  }catch(e){busy('');msg('Word 檔產生失敗：'+e.message)}
+    busy('');const fn=fname('docx');if(await saveFile(fn,blob))await finishDownload(fn);
+  }catch(e){busy('');msg('Word 檔產生失敗：'+e.message+'（可能是網路斷線）。填寫內容都還在，網路恢復後再按一次下載。')}
 }
 
 window.__exp={makeDocx,makePdf,buildExport,get state(){return state},set state(v){state=v;paint()},setMode,saveFile:(f)=>saveFile=f};
 
 /* ---------- buttons ---------- */
 $('bPdf').onclick=makePdf;$('bDoc').onclick=makeDocx;
-$('bSave').onclick=()=>{const n=(state.h_name||'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'未填姓名';saveFile(`個案資料_${n}.json`,JSON.stringify({v:1,state},null,1))};
+const _unusedSave=()=>{const n=(state.h_name||'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'未填姓名';saveFile(`個案資料_${n}.json`,JSON.stringify({v:1,state},null,1))};
 $('bOpen').onclick=()=>$('fOpen').click();
 $('fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(!j||typeof j.state!=='object')throw 0;
@@ -738,7 +748,7 @@ function start(d){state=(d&&d.state)||store.get()||{};paint();setMode(hashMode()
 hot?.ready?hot.ready(start):start(hot?.data??{});
 (async()=>{if(!window.claude?.use){dl={save:anchorSave};return}
   try{dl=await window.claude.use('downloads')}catch(e){dl=null}
-  if(!dl){['bPdf','bDoc','bSave'].forEach(i=>$(i).disabled=true);msg('這個檢視無法下載檔案（請在 claude.ai 開啟此頁）。仍可填寫，內容會暫存在本機瀏覽器。')}})();
+  if(!dl){['bPdf','bDoc'].forEach(i=>$(i).disabled=true);msg('這個檢視無法下載檔案（請在 claude.ai 開啟此頁）。仍可填寫，內容會暫存在本機瀏覽器。')}})();
 }
 </script>
 </body>
