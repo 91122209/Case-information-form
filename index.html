@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>失智個案管理資料本</title>
+<meta name="claude:search" content="可線上填寫的失智個案管理資料本表單，依原紙本版面排成 A4 頁面，含個案服務申請書、知情同意書、NPI、健康與家庭層面資料、走失危險因子、照顧者負荷量表與滿意度調查。可勾選、填日期、手寫簽名，並下載 PDF 與 Word 檔；另有只含同意書的分頁。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--bar:light-dark(#f6f4f1,#24211e);--ink:light-dark(#1a1714,#ece8e3);--mut:light-dark(#6b645c,#a49c93);--acc:#c8371e;--line:light-dark(#cfc9c1,#3a3530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar h1{font-size:18px;margin:0;font-weight:700}
+.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tabs button{border:0;background:transparent;color:var(--ink);padding:8px 14px;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bar)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.msg{width:100%;font-size:13px;color:var(--mut);margin:0}
+#wrap{padding:20px 8px 60px}
+#pages{width:794px;margin:0 auto;zoom:var(--z,1)}
+</style>
+<header class="bar">
+  <h1>失智個案管理資料本</h1>
+  <div class="tabs" role="tablist">
+    <button id="tFull" role="tab" aria-selected="true">完整版</button>
+    <button id="tCon" role="tab" aria-selected="false">同意書</button>
+  </div>
+  <div class="acts">
+    <button class="btn p" id="bPdf">下載 PDF</button>
+    <button class="btn p" id="bDoc">下載 Word</button>
+    <button class="btn" id="bSave">存成資料檔</button>
+    <button class="btn" id="bOpen">開啟資料檔</button>
+    <button class="btn" id="bClr">清空表單</button>
+    <input type="file" id="fOpen" accept=".json,application/json" hidden>
+  </div>
+  <p class="msg" id="msg">填寫內容會自動暫存在這台裝置的瀏覽器。第一頁的姓名、病歷號、個案編號會自動帶到每一頁抬頭。</p>
+</header>
+
+<style>
+.page{width:794px;min-height:1123px;margin:0 auto 22px;padding:40px 48px;background:#fff;color:#000;font:14px/1.55 "Times New Roman","Noto Serif TC","PMingLiU",serif;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.page p{margin:0}
+.page table{border-collapse:collapse;width:100%}
+.g td{border:1px solid #000;padding:3px 6px;vertical-align:middle}
+.g td.lb{text-align:center;white-space:nowrap}
+.g td.vt{text-align:center;width:30px;line-height:1.3}
+.g td.sh{background:#e6e6e6;font-weight:700;text-align:center}
+.hd td{padding:0;font-size:13px;vertical-align:bottom}
+.cg td{white-space:nowrap;padding:1px 0}
+.hd .org{font-size:10px;text-align:center;color:#333}
+.r{text-align:right}.c{text-align:center}.b{font-weight:700}.sm{font-size:12px}
+.ttl{font-size:21px;font-weight:700;text-align:center;margin:16px 0 12px!important}
+.big{font-size:34px;font-weight:700;text-align:center;margin:10px 0 70px!important;letter-spacing:4px}
+.p0{text-indent:2em}
+.l1{padding-left:2em;text-indent:-2em}
+.l2{padding-left:3.2em;text-indent:-2.4em}
+.l3{padding-left:4.6em;text-indent:-1.6em}
+.sp{margin-top:14px!important}
+.sg{margin-top:12px!important;line-height:2.4}
+.ci{cursor:pointer;white-space:nowrap;margin-right:9px;user-select:none}
+.ci .bx{font-family:"Segoe UI Symbol","Noto Sans Symbols 2","MS Gothic",sans-serif;margin-right:1px}
+.ci.on .bx{color:#000}
+.cols3 .ci{display:inline-block;width:32%;margin:0}
+.cols2 .ci{display:inline-block;width:49%;margin:0}
+input.f{font:inherit;color:#000;border:0;border-bottom:1px solid #000;background:#fff7d6;padding:0 2px;height:1.45em;width:80px;border-radius:0;vertical-align:baseline}
+input.f:focus{outline:2px solid #c8371e;background:#fff}
+input.ds{cursor:pointer;text-align:center;font-size:12px}
+.pk{font-size:11px;border:1px solid #bbb;background:#f3f3f3;color:#333;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:middle}
+.sig{display:inline-block;width:170px;height:40px;border-bottom:1px solid #000;background:#fff7d6;vertical-align:bottom;cursor:pointer;text-align:center;line-height:40px;font-size:12px;color:#999}
+.sig img{max-width:100%;max-height:40px;vertical-align:bottom}
+.calc{font-weight:700;border-bottom:1px solid #000;padding:0 6px}
+#ex{position:absolute;left:0;top:0;z-index:-5;width:794px}
+#ex .fv{display:inline-block;border-bottom:1px solid #000;padding:0 2px;line-height:1.3;vertical-align:baseline;white-space:nowrap}
+#ex .sig{background:none;color:transparent}
+body.consent .page:not([data-c]){display:none}
+</style>
+<main id="wrap"><div id="pages"></div></main>
+<div id="ex" aria-hidden="true"></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:12px}
+.ov.show{display:flex}
+.dlg{background:var(--bar);color:var(--ink);border-radius:12px;padding:16px;width:min(640px,100%);max-height:96vh;overflow:auto}
+.dlg h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row .sp1{flex:1}
+#pad{width:100%;height:240px;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;display:block}
+.cal select{font-size:16px;padding:6px;border-radius:6px;min-height:40px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.days b{font-size:12px;text-align:center;color:var(--mut);font-weight:400}
+.days button{min-height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px}
+.days button.td{border-color:var(--acc);color:var(--acc);font-weight:700}
+#busy .dlg{text-align:center}
+</style>
+<div class="ov" id="sigOv"><div class="dlg">
+  <h2 id="sigT">簽名</h2>
+  <canvas id="pad"></canvas>
+  <div class="row"><button class="btn" id="sClr">重寫</button><button class="btn" id="sDel">刪除此簽名</button><span class="sp1"></span><button class="btn" id="sNo">取消</button><button class="btn p" id="sOk">確定</button></div>
+</div></div>
+<div class="ov" id="calOv"><div class="dlg cal" style="width:min(400px,100%)">
+  <h2>選擇日期</h2>
+  <div class="row"><select id="cY" aria-label="年"></select><select id="cM" aria-label="月"></select></div>
+  <div class="days" id="cD"></div>
+  <div class="row"><button class="btn" id="cToday">今天</button><button class="btn" id="cClr">清除</button><span class="sp1"></span><button class="btn" id="cNo">取消</button></div>
+</div></div>
+<div class="ov" id="askOv"><div class="dlg" style="width:min(420px,100%)">
+  <h2 id="askT"></h2><p id="askP" style="margin:0"></p>
+  <div class="row"><span class="sp1"></span><button class="btn" id="aNo">取消</button><button class="btn p" id="aOk">確定</button></div>
+</div></div>
+<div class="ov" id="busy"><div class="dlg" style="width:min(320px,100%)"><h2 id="busyT">產生中…</h2><p id="busyP" style="margin:0"></p></div></div>
+
+<script>
+{
+/* ---------- form builders ---------- */
+let P='',N=0;
+const K=()=>P+'_'+(N++);
+const ci=(t,g,o,a='')=>`<span class="ci${o?' o':''}" data-k="${K()}"${g?` data-g="${P}${g}"`:''} ${a}><span class="bx">${o?'○':'☐'}</span>${t}</span>`;
+const F=(w=80,st='')=>`<input class="f" data-k="${K()}" style="width:${w}px;${st}">`;
+const it=(t,g,o,a)=>t.endsWith('@')?`<span style="white-space:nowrap">${ci(t.slice(0,-1),g,o,a)}${F(90)}</span>`:ci(t,g,o,a);
+const G=(g,arr,o)=>arr.map(t=>it(t,g,o)).join(' ');
+const M=(arr,o)=>arr.map(t=>it(t,null,o)).join(' ');
+const S=()=>`<span class="sig" data-k="${K()}">點此簽名</span>`;
+const D=(era='roc')=>{const k=K();return `${era=='ad'?'西元':'中華民國'}<input class="f" data-k="${k}y" style="width:46px">年<input class="f" data-k="${k}m" style="width:32px">月<input class="f" data-k="${k}d" style="width:32px">日<button class="pk noexp" data-pick="${era}" data-t="${k}">選日期</button>`};
+const BIGD=()=>{const k=K();return `<p class="sp c" style="letter-spacing:6px;margin-top:22px">中華民國<input class="f" data-k="${k}y" style="width:60px;letter-spacing:0">年<input class="f" data-k="${k}m" style="width:46px;letter-spacing:0">月<input class="f" data-k="${k}d" style="width:46px;letter-spacing:0">日<button class="pk noexp" data-pick="roc" data-t="${k}" style="letter-spacing:0">選日期</button></p>`};
+const DS=(w=78)=>`<input class="f ds" readonly data-k="${K()}" data-pick="slot" style="width:${w}px" placeholder="選日期">`;
+const HDR=`<table class="hd"><tr><td style="width:30%">病歷號：<input class="f" data-k="h_no" style="width:100px"></td><td class="org">高雄市立聯合醫院(高雄榮民總經營管理)失智共同照護中心　　114年11月修正</td><td style="width:30%"></td></tr><tr><td>姓名：<input class="f" data-k="h_name" style="width:100px"></td><td></td><td class="r">個案編號：<input class="f" data-k="h_id" style="width:120px"></td></tr></table>`;
+const pages=[];
+const pg=(id,consent,fn,hdr=true)=>{P=id;N=0;pages.push(`<section class="page" id="${id}"${consent?' data-c="1"':''}>${hdr?HDR:''}${fn()}</section>`)};
+const vt=s=>[...s].join('<br>');
+
+/* p1 cover */
+pg('p1',0,()=>{
+  const slot=n=>n?`${n}:${DS(70)}${ci('/','',1)}`:'';
+  const c1=['01','02','03','04','05','06','07'],c2=['08','09','10','11','12','13','14'],c3=['15','16','17','18','19','20',''],c4=['01','02','03','04','05','06',''],c5=['07','08','09','10','11','12',''];
+  const chk=['個管同意書','Key 入大表','完成衛福開案','完成共照開案','滿意度','結案存檔/'];
+  let rows='';for(let i=0;i<7;i++)rows+=`<tr>${[c1,c2,c3,c4,c5].map(c=>`<td>${slot(c[i])}</td>`).join('')}<td>${chk[i]?ci(chk[i])+(i==5?F(50):''):''}</td></tr>`;
+  return `<p class="b" style="font-size:15px">個案姓名：<input class="f" data-k="h_name" style="width:120px">　病歷號：<input class="f" data-k="h_no" style="width:110px">　個案編號：<input class="f" data-k="h_id" style="width:130px"></p>
+<p class="r sm" style="margin:8px 0 14px">114.11.19 修訂</p>
+<p class="sm">關懷日期/〇完成平台登打請打勾</p>
+<table class="cg sm" style="margin-bottom:90px"><tbody>${rows}</tbody></table>
+<p class="c" style="font-size:15px">高雄市立聯合醫院(高雄榮民總經營管理) - 失智共同照護中心</p>
+<p class="big">失智個案管理資料本</p>
+<table><tr><td style="width:56%;vertical-align:top;line-height:1.9"><p>服務項目</p>
+${['確診服務：@','失智症照護諮詢與協助','長照服務協助：@','轉介失智社區據點：@','轉介其他據點或單位：@','提供失智活動資訊：@','照者支持與關懷','提供防走失設備與申請：@','提供交通接送訊息：@','其他：@'].map(t=>`<p>${it(t)}</p>`).join('')}</td>
+<td style="vertical-align:top;line-height:1.9"><p>服務狀態</p>${['服務中','照管中心備查中','暫停服務','已結案，原因'].map(t=>`<p>${ci(t,'st')}</p>`).join('')}
+${['亡故','失聯/未回診達 6 個月(含)以上','入住機構','長期住院 3 個月(含)以上','個案及家屬拒絕服務','計畫服務期滿 1 年'].map(t=>`<p>${ci(t,'end',1)}</p>`).join('')}</td></tr></table>`},0);
+
+/* p2 申請書 */
+pg('p2',1,()=>`<p class="ttl">失智共同照護中心個案服務申請書</p>
+<p class="p0">失智共同照護中心提供之服務內容，包含協助疑似失智者就醫看診及對失智者及其主要照顧者提供照顧負荷評估、諮詢服務、連結轉介服務。本人(個案或家屬)同意自申請日起一年內接受個案服務，包含：</p>
+<p class="l2"><b>(一) 協調與轉介相關之醫療及照顧服務資源；</b></p>
+<p class="l2">(二) <b>諮詢服務</b>：除本人依照需求去電諮詢失智共同照護中心外，同意本中心專業人員提供諮詢與追蹤服務；</p>
+<p class="l2">(三) <b>個案服務資料登錄</b>：為接受失智照護延續性服務，同意本中心專業人員將個案服務資料登錄於失智照護服務系統，資料將包含個案基本資料、照顧者資料、健康層面、諮詢記錄等。</p>
+<p class="p0">個案如無意願再參與失智共同照護中心所提供的任何服務項目，請與本中心專業人員聯繫，並於終止服務前至少進行一次結束性會談，以保障個案之權益。</p>
+<p class="sp b">${ci('我已詳閱並了解本同意書內容，且同意上述。')}</p>
+<div class="sg"><p>個案簽章：${S()}</p>
+<p>家屬簽章：${S()}（與個案之關係：${F(90)}）</p>
+<p class="sp">（如個案無法簽章，則由代理人/輔助人完成填寫下方資訊）</p>
+<p>代理人/輔助人簽章：${S()}（與個案之關係：${F(90)}）</p>
+<p>代理人/輔助人身分證字號：${F(150)}</p>
+<p>電話：${F(160)}</p>
+<p>代理人/輔助人住(居)所：${F(420)}</p>
+<p>代理人/輔助人出生年月日：${D()}</p></div>
+${BIGD()}`);
+
+/* p3 個案基本資料 */
+pg('p3',0,()=>`<p class="ttl">個案基本資料</p>
+<table class="g"><colgroup><col style="width:30px"><col style="width:96px"><col style="width:200px"><col style="width:74px"><col></colgroup>
+<tr><td class="vt" rowspan="11">${vt('個案基本資料')}</td><td class="lb">姓名</td><td>${F(185)}</td><td class="lb">性別</td><td>${G('sx',['男','女','其他@'])}</td></tr>
+<tr><td class="lb">身分證字號</td><td>${F(185)}</td><td class="lb">出生日期</td><td>${D('ad')}</td></tr>
+<tr><td class="lb">病歷號</td><td>${F(185)}</td><td class="lb">電話</td><td>(家裡)${F(150)}<br>(手機)${F(150)}</td></tr>
+<tr><td class="lb">戶籍</td><td colspan="3">${G('hj',['高雄市','台南市','屏東市','其他：@'])}</td></tr>
+<tr><td class="lb">居住地址</td><td colspan="3">${F(70)}市${F(70)}區${F(70)}里${F(260)}</td></tr>
+<tr><td class="lb">使用語言</td><td colspan="3">${M(['國語','台語','客語','原住民語：@','英語','日文','其他：@'])}</td></tr>
+<tr><td class="lb">教育狀態</td><td colspan="3">${G('ed',['不識字','識字，未受正規教育','國小、特教班(國小)','國中、特教班(國中)','高中(職)、特教班(高中職)','五專','大學(二三專)','研究所以上','其他：@'])}</td></tr>
+<tr><td class="lb">婚姻狀態</td><td>${G('mr',['未婚','已婚','同居','分居','喪偶','離婚'])}</td><td class="lb">子女</td><td>${ci('無','ch')}<br>${ci('有：','ch')}${F(34)}男${F(34)}女</td></tr>
+<tr><td class="lb">宗教信仰</td><td>${G('rl',['無','佛教','道教','基督教','天主教','其他：@'])}</td><td class="lb">過去職業</td><td>${ci('工作中','jb')}<br>${ci('已退休','jb')}${F(40)}年</td></tr>
+<tr><td class="lb">身分別<br>【可複選】</td><td colspan="3">${M(['一般戶','低收入戶','中低收入戶','榮民','原住民','身心障礙證明申請中'])}<br>${ci('領有身心障礙證明：障別')}${F(110)}等級${F(80)}　${ci('領有重大傷病卡')}</td></tr>
+<tr><td class="lb">長照或相關<br>服務使用<br>【可複選】</td><td colspan="3" class="cols3">${M(['居家服務','日間照顧','家庭托顧','團體家屋','小規模多機能','失智社區據點','機構失智專區','長照專業服務','輔具服務','居家無障礙改善','老人餐飲服務','喘息服務','交通接送服務','自聘外籍看護工'])}${ci('其他：')}${F(90)}</td></tr>
+</table>`);
+
+/* p4 聯絡人 照顧者 */
+pg('p4',0,()=>`<table class="g" style="margin-top:20px"><colgroup><col style="width:30px"><col style="width:96px"><col style="width:200px"><col style="width:96px"><col></colgroup>
+<tr><td class="vt" rowspan="3">${vt('聯絡人')}</td><td class="lb">姓名</td><td>${F(185)}</td><td class="lb">性別</td><td>${G('sx',['男','女','其他@'])}</td></tr>
+<tr><td class="lb">關係</td><td colspan="3">${G('rel',['父母','配偶','子女','媳婦','女婿','孫子女','鄰里長','其他：@'])}</td></tr>
+<tr><td class="lb">聯絡電話</td><td>${F(185)}</td><td class="lb">是否為照顧者</td><td>${G('cg',['是','否'])}</td></tr></table>
+<p style="font-size:6px">&nbsp;</p>
+<table class="g" style="margin-top:16px"><colgroup><col style="width:30px"><col style="width:96px"><col style="width:200px"><col style="width:96px"><col></colgroup>
+<tr><td class="vt" rowspan="4">${vt('照顧者')}</td><td colspan="4">${ci('同聯絡人')}</td></tr>
+<tr><td class="lb">姓名</td><td>${F(185)}</td><td class="lb">性別</td><td>${G('sx2',['男','女','其他@'])}</td></tr>
+<tr><td class="lb">聯絡電話</td><td>${F(185)}</td><td class="lb">年齡</td><td>${F(60)}</td></tr>
+<tr><td class="lb">與被照顧者<br>關係</td><td colspan="3">${G('rl2',['配偶','兄弟','姐妹','兒子','媳婦','女兒/婿','孫子/女','孫媳婦/女婿','父親','母親','岳父母','公婆','祖父母','外祖父母'])}${ci('看護（本國籍/外國籍）','rl2')}${ci('其他：','rl2')}${F(90)}</td></tr></table>`);
+
+/* consent text pieces */
+const purpose=`<p class="l2">(一) 目的：為提供個案諮詢服務、滿意度調查、或轉介相關之醫療照顧服務及社會福利等相關資源範圍內使用，並依個人資料保護法之特定目的「156 衛生行政、157 調查、統計與研究分析、171 其他中央政府機關暨所屬機關構內部單位管理、公共事務監督、行政協助及相關業務、175 其他地方政府機關暨所屬機關構內部單位管理、公共事務監督、行政協助及相關業務、182 其他諮詢與顧問服務」等蒐集個人資料。</p>`;
+const use3=`<p class="l2">(三) 個人資料利用之期間、地區、對象及方式：</p>
+<p class="l3">1、期間：失智照護業務存續期間。</p><p class="l3">2、地區：中華民國境內(包括臺澎金馬地區)。</p>
+<p class="l3">3、對象：中華民國各政府機關(構)、經政府委託或特約之各團體及機構或經本中心轉介之醫療、社會福利及相關非營利組織團體。</p>
+<p class="l3">4、方式：符合個人資料保護相關法令以自動化機器或其他非自動化之利用方式；須利用上述已去識別個人化，無法辨識特定個人之資料進行學術研究。</p>`;
+const c1=who=>`<p class="ttl" style="line-height:1.4">民眾接受失智共同照護中心<br>之個案服務資料授權應用及知情同意書（${who}）</p>
+<p class="p0">失智照護服務除了失智共同照護中心(下稱共照中心)團隊人員的專業，更需要個案、家屬及照顧者的配合與意願，才能使照護服務發揮到最大的效益。為了順利提供失智照護服務，請您詳讀以下相關事項，若您${who=='個案'?'為':'未滿十八歲或'}受監護宣告之人，應於您的法定代理人（受輔助宣告之人，應本人及其輔助人）閱讀、瞭解並同意本同意書之所有內容，並遵守以下所有規範：</p>
+<p class="l1">一、本中心基於個人資料保護法及相關法令之規定下，將蒐集、處理及利用申請者提供之個人資料。若申請者拒絕提供所需之個人資料或提供不完整時，即難以提供所申請之服務項目。</p>
+<p class="l1">二、依據個人資料保護法第 8 條規定，本中心蒐集、處理及利用申請者之個人資料，目的、資料類別、期間、地區、對象及方式敘明如下：</p>${purpose}
+<p class="l2">(二) 個人資料類別：${who=='個案'?'取得來自 C001 辨識個人者、C003 政府資料中辨識者、C011 個人描述、C021 家庭情形 (婚姻狀況)、C023 家庭其他成員之細節、C024 其他社會關係、C051 學校紀錄、C061 現行之受僱情形(在職職務)、C111 健康紀錄、C120 宗教信仰、C132 未分類之資料之個人資料。':'識別類（C001 辨識個人者、C003 政府資料中之辨識者）、特徵類（C011 個人描述）、家庭情形(C021 家庭情形、C023 家庭其他成員之細節)。'}</p>${use3}`;
+const c2=who=>`<p class="l2" style="margin-top:6px">(四) 依個人資料保護法第 3 條規定，當事人得行使以下之權利：</p>
+${['查詢或請求閱覽。','請求製給複製本。','請求補充或更正。','請求停止蒐集、處理或利用。','請求刪除。'].map((t,i)=>`<p class="l3">${i+1}、${t}</p>`).join('')}
+<p class="l1">三、本同意書一式二份，立同意書人與失智共同照護中心各執一份為憑。</p>
+<p class="l1">四、其他記載事項：</p>
+<p style="padding-left:2em">如欲行使上述第 2 點第 4 款所列之當事人權利，如有任何疑問，可洽<u>高雄聯合醫院</u>失智共同照護中心，聯絡電話：<u>07-5552565 轉 51147</u>。</p>
+<p class="l1">五、您得自由選擇是否提供個人資料或行使個人資料保護法第 3 條所定之權利，但當不提供評估失智照護需要之個人資料時，將因未能知悉提供服務所需之基本資訊，判定資格，而影響您接受服務之權益；然不提供政府機關（構）、學術研究單位基於公共利益運用進行分析之個人資料時，並不影響${who=='個案'?'您':'照顧者'}申請或使用服務資格。</p>
+<p class="l1">六、您所提供之個人資料，衛生福利部、服務提供之共照中心及管理共照中心之直轄市及縣（市）政府將依據個人資料保護法相關規定盡資料保護之責。</p>
+<p class="sp b l1" style="padding-left:1.4em;text-indent:-1.4em">${ci('','ag')}本人已詳閱且瞭解上述所有事項，並同意提供政府機關（構）、學術研究單位基於公共利益以個人資料利用之方式運用進行學術研究。</p>
+<p class="b l1" style="padding-left:1.4em;text-indent:-1.4em">${ci('','ag')}本人已詳閱且瞭解上述所有事項，惟不同意提供政府機關（構）、學術研究單位基於公共利益以個人資料利用之方式運用進行學術研究。</p>
+<div class="sg">${who=='個案'?`<p>個案簽章：${S()}</p><p>家屬簽章：${S()}（與個案之關係：${F(90)}）</p>`:`<p>主要照顧者簽章：${S()}</p>`}
+<p>專業人員簽章：${S()}</p>
+<p>（如個案無法簽章，則由代理人/輔助人完成填寫下方資訊）</p>
+<p>代理人/輔助人簽章：${S()}（與個案之關係：${F(90)}）</p>
+<p>代理人/輔助人身分證字號：${F(150)}　電話：${F(150)}</p>
+<p>代理人/輔助人住(居)所：${F(420)}</p>
+<p>代理人/輔助人出生年月日：${D()}</p></div>${BIGD()}`;
+pg('p5',1,()=>c1('個案'));
+pg('p6',1,()=>c2('個案'));
+pg('p7',1,()=>c1('照顧者'));
+pg('p8',1,()=>c2('照顧者'));
+
+/* p9 NPI */
+pg('p9',0,()=>{
+  const items=['妄想','幻覺','激動/攻擊性','憂鬱/情緒不佳','焦慮','昂然自得/欣快感','冷漠/毫不在意','言行失控','暴躁易怒/情緒易變','怪異動作'];
+  return `<p class="ttl">神經精神評估量表(NPI)</p>
+<table class="g c"><colgroup><col style="width:180px"><col style="width:100px"><col><col style="width:170px"></colgroup>
+<tr><td class="sh">項目</td><td class="sh">有無<br>此症狀</td><td class="sh">頻率 F<br><span class="sm" style="font-weight:400">無 偶爾 時常 頻繁 非常頻繁</span></td><td class="sh">嚴重度 S<br><span class="sm" style="font-weight:400">無　輕　中　重</span></td></tr>
+${items.map((t,i)=>`<tr><td style="text-align:left">${i+1}、${t}</td><td>${ci('有','h'+i,0,'data-n="h"')}${ci('無','h'+i,0,'data-n="n"')}</td><td>${[0,1,2,3,4].map(v=>ci(v,'f'+i,0,`data-f="${v}"`)).join('')}</td><td>${[0,1,2,3].map(v=>ci(v,'s'+i,0,`data-s="${v}"`)).join('')}</td></tr>`).join('')}
+<tr><td class="sh">總計</td><td class="sm">有<span class="calc" id="nH">0</span> 無<span class="calc" id="nN">0</span></td><td class="sm">${[0,1,2,3,4].map(v=>`${v}:<span class="calc" id="nF${v}">0</span>`).join(' ')}</td><td class="sm">${[0,1,2,3].map(v=>`${v}:<span class="calc" id="nS${v}">0</span>`).join(' ')}</td></tr></table>
+<p class="sp">說明：</p><p>1、偶爾：每週少於一次</p><p>2、時常：每週約一次</p><p>3、頻繁：每週數次，但少於每天都有</p><p>4、非常頻繁：每天有一次或更多次</p>
+<p class="r" style="margin-top:30px">醫師簽章：${S()}</p>`});
+
+/* p10 專業人員填寫 */
+pg('p10',0,()=>`<table class="g"><colgroup><col style="width:120px"><col><col style="width:90px"><col style="width:220px"></colgroup>
+<tr><td colspan="4" class="sh">下表由共照中心專業人員填寫</td></tr>
+<tr><td class="lb b">個案來源</td><td colspan="3">${M(['經 ICOPE 評估','照管中心','醫療機構','其他：@'])}</td></tr>
+<tr><td class="lb b">失智診斷情況</td><td colspan="3">${G('dx',['尚未確診','確診為失智症'])}</td></tr>
+<tr><td class="lb b">確診醫院名稱</td><td>${F(200)}</td><td class="lb">醫師姓名</td><td>${F(200)}</td></tr>
+<tr><td class="lb b">看診科別</td><td>${F(200)}</td><td class="lb">確診日期</td><td class="sm">${D()}</td></tr>
+<tr><td class="lb b">失智程度</td><td colspan="3">${G('lv',['極輕度','輕度','中度','重度'])}　CDR${F(50)}分</td></tr>
+<tr><td class="lb b">失智症診斷</td><td colspan="3">${M(['阿茲海默症','血管型失智症','帕金森症的失智症','額顳葉失智症','路易體失智症','創傷性腦傷引起的失智症','酒精或成癮物質引起的失智症','人類免疫缺乏病的失智症','庫賈氏症的失智症','亨汀頓症的失智症','其他疾病引起的失智症，如神經性病毒、缺 B12 或葉酸或甲狀腺過低','混合型：@','不確定或不知道'])}</td></tr></table>
+<table class="g" style="margin-top:14px"><colgroup><col style="width:70px"><col style="width:70px"><col style="width:120px"><col style="width:70px"><col style="width:70px"><col></colgroup>
+<tr><td colspan="6" class="sh">各項報告及用藥</td></tr>
+${[['CASI','MMSE'],['CDR','CT'],['CDR','NPI']].map(r=>`<tr><td class="lb">${r[0]}</td><td>${F(55)}</td><td>${DS(100)}</td><td class="lb">${r[1]}</td><td>${F(55)}</td><td>${DS(100)}</td></tr>`).join('')}
+<tr><td colspan="2" class="lb">目前用藥</td><td colspan="4">${M(['Donepezil(Aricept)','Rivastigmine(Exelon)','Memantine(Witgen)','Galantamine(Reminyl)','Elistin','Smartgen','Eisai(B12)','精神科用藥'])}${ci('其他')}${F(160)}</td></tr>
+<tr><td colspan="2" class="lb">用藥期間</td><td colspan="4">${G('md',['&lt;3個月','3-6個月','6個月-1年','&gt;1年以上'])}</td></tr>
+<tr><td colspan="6" class="sh">衰弱評估 SOF</td></tr>
+${['您是否在未刻意減重的情況下，過去一年中體重減少了5%以上？','您是否可以在不用手支撐的狀況下，從椅子上站起來5次？(請個案實際做)','在過去一週內，您是否經常(一個禮拜內有3天以上)有提不起勁來做事的感覺？'].map((q,i)=>`<tr><td class="c">${ci('是','sof'+i,0,`data-sof="${i==1?0:1}"`)}</td><td class="c">${ci('否','sof'+i,0,`data-sof="${i==1?1:0}"`)}</td><td colspan="4">${q}</td></tr>`).join('')}
+<tr><td colspan="6">衰弱老人定義為SOF達2項以上　（本次符合：<span class="calc" id="sofN">0</span> 項）</td></tr></table>`);
+
+/* p11 健康層面 */
+pg('p11',0,()=>`<p class="ttl">健康層面資料</p>
+<table class="g"><colgroup><col style="width:90px"><col></colgroup>
+<tr><td class="lb">右眼視力</td><td>${M(['正常','模糊','白內障','青光眼','使用眼鏡','其他@'])}</td></tr>
+<tr><td class="lb">左眼視力</td><td>${M(['正常','模糊','白內障','青光眼','使用眼鏡','其他@'])}</td></tr>
+<tr><td class="lb">右耳聽力</td><td>${M(['正常','重聽','使用助聽器','其他@'])}</td></tr>
+<tr><td class="lb">左耳聽力</td><td>${M(['正常','重聽','使用助聽器','其他@'])}</td></tr>
+<tr><td class="lb">意識狀態</td><td>${G('cs',['清醒','嗜睡','混亂','呆滯(木僵)','昏迷','其他@'])}</td></tr>
+<tr><td class="lb">表達能力</td><td>${G('ex',['良好','僅能表達簡單的意思','雖能表達簡單的意思，但多數難以理解','僅可表達零碎的字或詞','無法表達／無法理解／不具意義'])}</td></tr>
+<tr><td class="lb">理解能力</td><td>${G('un',['良好','僅能理解簡單的意思','僅可理解關鍵的字或詞','無法理解','無法判斷理解能力'])}</td></tr>
+<tr><td class="lb">輔具使用</td><td>${M(['無','輪椅','護腰','四腳拐杖','手杖','助行器','其他@'])}</td></tr>
+<tr><td class="lb">過去病史</td><td style="line-height:1.75">${['無','高血壓','糖尿病','腦血管意外','骨骼系統(跌倒、骨折、關節置換、關節退化、骨質疏鬆)','冠狀動脈病(心絞痛、心肌梗塞、動脈硬化、心臟病、心房顫動)','視覺疾病(失明、白內障、視網膜病變、青光眼或黃斑退化)','癌症(過去 5 年內)','呼吸系統疾病(氣喘、COPD、肺炎、呼吸衰竭)','消化系統(肝、膽、腸、胃)','泌尿系統(攝護腺肥大、腎衰竭、泌尿道感染)','精神疾病(思覺失調、雙極性精神障礙、憂鬱症)','自閉症','脊髓損傷','智能不足(輕、中、重、極重度、其他)','帕金森氏症','腦性麻痺','運動神經元疾病(ALS)','感染性疾病','罕見疾病','傳染性疾病(疥瘡、肺結核、梅毒、AIDS)'].map(t=>ci(t)+'<br>').join('')}${ci('其他：')}${F(220)}</td></tr></table>`);
+
+/* p12 家庭層面 */
+pg('p12',0,()=>`<p class="ttl">家庭層面資料</p>
+<table class="g"><colgroup><col style="width:140px"><col></colgroup>
+<tr><td class="lb">已有的防走失<br>設備及措施</td><td>${M(['無','愛心手鍊','指紋捺印','愛心布標','衛星定位系統','NFC','其他@'])}<br>是否需要提供防走失設備？${G('nd',['否','是@'])}</td></tr>
+<tr><td class="lb">目前居住狀況</td><td>${G('lv',['獨居','與家人或其他人同住','住在機構','其他@'])}<br>${ci('政府補助居住服務(例如社區居住)','lv')}</td></tr>
+<tr><td class="lb">目前與<br>哪些人同住？</td><td class="cols2">${M(['配偶或同居人','子女(含媳婿)','父親(含配偶或同居人的父親)','子女家輪流住','母親(含配偶或同居人的母親)','同儕朋友','兄弟姐妹','(外)祖父母','(外)孫子女','其他(包含看護)'])}<br>${ci('親戚(僅包含曾祖父母、(外)曾孫子女、伯、叔、姑、舅、姨、甥、姪)')}</td></tr>
+<tr><td class="lb">居住處是否有任何<br>環境上的障礙會影<br>響到日常生活？</td><td>${['環境構造上的障礙並不構成問題','個案的活動範圍有階梯(如：去廁所、就寢、用餐地方)','個案的活動範圍有跌倒風險(光線昏暗、地板濕滑不平、地面有障礙物或線路)','個案從室內到室外有階梯或門檻','個案使用助行器或輪椅，室內走道過於狹窄或有阻礙','空間不夠置放額外的醫療設備或器材(如：病床、呼吸器)','不適用'].map(t=>ci(t)+'<br>').join('')}${ci('其他')}${F(200)}</td></tr>
+<tr><td class="lb">個案是否會<br>參與各項活動？</td><td>${['沒有','每一個月至少一次','每三個月至少一次','每六個月至少一次','每年至少一次'].map(t=>ci(t,'ac')+'<br>').join('')}</td></tr>
+<tr><td class="lb">與親朋好友多久<br>會聯絡乙次包含<br>見面、通電話<br>或寫信？</td><td>${['沒有親朋好友','從不聯絡','很少聯絡','每個月至少一次','每週至少一次','每週至少聯絡 2~3 次','每天聯絡'].map(t=>ci(t,'ct')+'<br>').join('')}</td></tr></table>`);
+
+/* p13 走失 */
+pg('p13',0,()=>`<p class="ttl">個案走失危險因子</p>
+<table class="g"><colgroup><col><col style="width:56px"><col style="width:56px"></colgroup>
+<tr><td class="sh">危險因子</td><td class="sh">是</td><td class="sh">否</td></tr>
+${['近兩年內曾有走失經驗','出現錯認(例：不存在的人在屋子裡、住的房子不是自己的家)','生理需求未被滿足(例：會找廁所、找東西吃、或尋找某處等)','出現妄想、幻覺症狀','容易出現焦躁不安、情緒激動','坐立不安、遊走時間可持續 15 分鐘以上','定向感缺失(對人、時、地、物無法判斷)','使用抗憂鬱或精神科藥物','有聽覺、視覺障礙','獨居、日間獨居、老老照顧或是照顧人力不足者'].map((t,i)=>`<tr><td style="height:36px">${i+1}.${t}</td><td class="c">${ci('','w'+i,0,'data-w="1"')}</td><td class="c">${ci('','w'+i)}</td></tr>`).join('')}
+<tr><td class="c" style="height:36px">評估結果</td><td colspan="2" class="c">總分<span class="calc" id="wN">0</span></td></tr>
+<tr><td colspan="3" style="line-height:2">建議處置<br>${ci('予以預防走失衛教')}<br>${ci('予以防走失設備(資源)與建議')}<br>${ci('走失設備(資源)與建議外，主動協助介入醫療照護及社區資源')}</td></tr></table>`);
+
+/* p14 J量表 */
+pg('p14',0,()=>`<p class="ttl">主要照顧者負荷 J 量表（收案日期：${DS(100)}）</p>
+<p class="c">【本大題限主要照顧者為家人或親友回答】</p>
+<p class="sp">主要照顧者：${F(160)}　　是否與個案同住：${G('lw',['是','否'])}</p>
+<p>與個案關係：${G('jr',['配偶','子女','婆媳','兄弟姐妹','看護（本國/外國）','親友'])}</p>
+<p>與個案同住時間：${G('jt',['未滿半年','半年至一年','一年至三年','三年至五年','五年以上'])}</p>
+<table class="g" style="margin-top:14px"><colgroup><col><col style="width:56px"><col style="width:56px"></colgroup>
+<tr><td class="sh">我們想要瞭解您在照顧個案以後的感覺，請問您會不會因為照顧他，而感到…</td><td class="sh">否</td><td class="sh">是</td></tr>
+${[['J01.睡眠受到干擾','需在夜間照顧頻繁起床或遊走的個案'],['J02.體力上的負荷','需專注看護或花費體力協助個案移動'],['J03.需分配時間照顧其他家人','來自其他家庭成員的要求'],['J04.對個案的行為感到困擾','失禁、記憶問題、責怪他人拿取自己的物品'],['J05.無法承受照顧壓力','擔心無法好好照顧個案']].map((r,i)=>`<tr><td style="height:56px">${r[0]}<br>（例如：${r[1]}）</td><td class="c">${ci('','j'+i)}</td><td class="c">${ci('','j'+i,0,'data-j="1"')}</td></tr>`).join('')}
+</table>
+<p class="sp">≧3 個是可轉填「高負荷家庭照顧者初篩指標」以利轉介家關團體　（本次「是」：<span class="calc" id="jN">0</span> 個）</p>`);
+
+/* p15-16 高負荷 */
+const HL=[['被照顧者有嚴重情緒困擾、干擾行為致難以照顧','被照顧者具行為與心理症狀(BPSD)、自傷傷人、攻擊破壞干擾、怪異行為(例如：遊走、妄想、吼叫、發出怪聲)，照顧者因被照顧者行為產生身心壓力致無法照顧。'],
+['高齡照顧者','1.照顧者的年齡 65 歲以上者。<br>2.原住民照顧者的年齡 55 歲以上者。<br><b>備註：</b>照顧者的年齡如小於 18 歲，應優先通知照管中心進行照顧安排調整並同步通報社安網體系。'],
+['過去無照顧經驗者','1.因家庭變故成為家庭照顧者。<br>2.面對被照顧者身體狀況、病況改變(如新增壓瘡、管路或 BPSD)，而有照顧知能不足之照顧者。'],
+['沒有照顧替手','1.負擔每週 20 小時以上主要照顧工作，無其他家人、親友或照顧資源提供協助。<br>2.受傳統文化或性別因素影響，不易求助，抗拒使用資源之照顧者或被照顧者。'],
+['需照顧兩人以上','同時須照顧 2 名以上符合長期照顧、身心障礙、領有發展遲緩證明條件或尚需分配時間照顧其他家人(如照顧 3 歲以下孩童、精神病人等情事者)。<br><b>備註：</b>如發現為雙老家庭(主要照顧者 60 歲以上，身心障礙者 35 歲以上)、或家有 2 名以上身心障礙者或 2 名以上精神病人，應通報身障或社安網體系。'],
+['照顧者因疾病或身心狀況影響照顧能力或意願','1.照顧者具精神疾病或其他疾病致使照顧能力或意願受限者。<br>2.出現憂鬱、焦慮、睡眠障礙等症狀致使照顧能力或意願受限者。<br>3.照顧者持有身心障礙證明或領有重大傷病卡(含癌症)致使照顧能力或意願受限者。<br><b>備註：</b>疑似罹患精神疾病患者，請轉介社區心理衛生中心。'],
+['申請政府資源不符資格、資格變動，或有突發緊急需求者','1.有經濟扶助需求，但因持有不動產或列計家戶人口變動等因素，而未符合政府法令致無法領取相關補助。<br>2.因突發事故無法負擔長照支出等。'],
+['3 個月內照顧情境有改變','1.照顧者有急性醫療需求。<br>2.被照顧者的病況改變(如頻繁進出醫院)。<br>3.外籍看護工空窗期(如行蹤不明或轉換雇主)或其他照顧資源中斷等狀況。'],
+['照顧者或被照顧者間曾有家暴情事','1.照顧者自述曾有暴力意念或照顧疏忽，不論有無正式通報紀錄。<br>2.經評估疑似有家庭暴力或照顧疏忽情事，不論有無正式通報紀錄。'],
+['照顧者曾有自殺企圖或自殺意念','1.照顧者過去曾有因照顧壓力而有自殺意念、有自殺企圖、具體之自殺計畫或已準備好自殺工具等行為。<br>2.曾在言語間表達有自殺或結束自己與照顧對象生命的想法。']];
+const hlT=(a,b,extra='')=>`<table class="g" style="font-size:13px"><colgroup><col style="width:44px"><col style="width:140px"><col><col style="width:50px"></colgroup>
+<tr><td class="sh">項次</td><td class="sh">風險指標</td><td class="sh">操作型定義</td><td class="sh">勾選</td></tr>
+${HL.slice(a,b).map((r,i)=>`<tr><td class="c">${a+i+1}</td><td>${r[0]}</td><td style="line-height:1.7">${r[1]}</td><td class="c">${ci('')}</td></tr>`).join('')}${extra}</table>`;
+pg('p15',0,()=>`<p class="ttl">高負荷家庭照顧者初篩指標</p>${hlT(0,5)}`);
+pg('p16',0,()=>hlT(5,10,`<tr><td colspan="4" style="line-height:1.8"><b>家庭照顧者支持服務據點轉介標準，須符合下列情形之其中一項：</b><br>一、符合指標 9、10 任一項。<br>二、符合指標任二項。<br>三、其他經專業人員評估有轉介之必要情形。<br><span style="display:block;text-align:right"><b>→請填寫「高雄市家庭照顧者支持性服務轉介照會表」並協助轉案</b></span></td></tr>`).replace('<table','<table style="margin-top:20px"'));
+
+/* p17 滿意度 */
+pg('p17',0,()=>{
+  const q=(t,i)=>`<tr><td>${t}</td>${[1,2,3,4,5].map(v=>`<td class="c">${ci('','q'+i)}</td>`).join('')}</tr>`;
+  const sec=t=>`<tr><td colspan="6" class="b" style="background:#efefef">${t}</td></tr>`;
+  let n=0;
+  return `<p class="ttl" style="line-height:1.4">高雄市立聯合醫院 - 失智共照中心<br>服務滿意度調查</p>
+<p class="p0">您好：為了解本中心在此次面談並提供失智症相關衛教訊息後，是否有效協助您了解失智症及獲得相關資源，請您花點時間根據面談感受填寫下列問題，謝謝！</p>
+<p class="b sp">一、填寫者基本資料</p>
+<div style="padding-left:2em;line-height:1.9"><p>1.身份：${G('a',['患者本人','患者家屬'],1)}</p><p>2.性別：${G('b',['男','女'],1)}</p><p>3.年齡：${F(50)}歲</p>
+<p>4.教育程度：${G('c',['不識字','國小','高中職','專科','大學','研究所以上'],1)}</p><p>5.職業：${G('d',['未就業或退休','就業中'],1)}</p>
+<p>6.居住狀況：${G('e',['未與患者同住','與患者同住'],1)}</p><p>7.照顧狀況：${G('f',['非主要照顧者','主要照顧者'],1)}</p></div>
+<table class="g sm" style="margin-top:10px"><colgroup><col><col style="width:52px"><col style="width:52px"><col style="width:52px"><col style="width:52px"><col style="width:52px"></colgroup>
+<tr><td class="sh">題向</td><td class="sh">1<br>非常滿意</td><td class="sh">2<br>滿意</td><td class="sh">3<br>普通</td><td class="sh">4<br>不滿意</td><td class="sh">5<br>非常不滿意</td></tr>
+${sec('二、對失智症的認識')}${q('1.面談後，您對失智症的認識更加了解，您感到？',n++)}${q('2.面談後，您對失智症者的照顧方式更加了解，您感到？',n++)}
+${sec('三、對失智共照中心提供之服務內容')}${q('1.對本中心所提供的失智症衛教單張、文宣讀物等資料，您感到？',n++)}${q('2.對本中心所提供的訊息資料如據點資訊、長照服務建議等，您感到？',n++)}${q('3.對本中心所提供的「個案與照顧者及照顧技巧諮詢服務」，您感到？',n++)}
+${sec('四、對失智共照中心個案管理師')}${q('1.個案管理師在與您衛教時，態度親切並尊重，您感到？',n++)}${q('2.個案管理師向您說明的衛教內容淺顯易懂，您感到？',n++)}
+${sec('五、對失智症的疾病與社區資源的了解')}${q('1.個案管理師向您介紹的失智症社區資源豐富與適切，您感到？',n++)}${q('2.個案管理師向您介紹的長期照顧服務與福利資訊，您感到？',n++)}
+</table>`});
+
+const $=i=>document.getElementById(i);
+const pagesEl=$('pages');
+pagesEl.innerHTML=pages.join('');
+
+/* ---------- state ---------- */
+const LS='dmcase_v1';
+let state={};
+const store={get(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){}}};
+let tSave;const save=()=>{clearTimeout(tSave);tSave=setTimeout(()=>store.set(state),300)};
+const msg=t=>{$('msg').textContent=t};
+
+const boxCh=(el,on)=>{el.classList.toggle('on',!!on);el.querySelector('.bx').textContent=el.classList.contains('o')?(on?'●':'○'):(on?'☑':'☐')};
+function paint(){
+  pagesEl.querySelectorAll('input.f').forEach(e=>{e.value=state[e.dataset.k]??''});
+  pagesEl.querySelectorAll('.ci').forEach(e=>boxCh(e,state[e.dataset.k]));
+  pagesEl.querySelectorAll('.sig').forEach(paintSig);
+  calc();
+}
+function paintSig(e){const v=state[e.dataset.k];e.innerHTML=v?`<img alt="簽名" src="${v}">`:'點此簽名'}
+function calc(){
+  const q=s=>pagesEl.querySelectorAll(s+'.on').length;
+  $('nH').textContent=q('[data-n=h]');$('nN').textContent=q('[data-n=n]');
+  for(let v=0;v<5;v++)$('nF'+v).textContent=q(`[data-f="${v}"]`);
+  for(let v=0;v<4;v++)$('nS'+v).textContent=q(`[data-s="${v}"]`);
+  $('sofN').textContent=q('[data-sof="1"]');$('wN').textContent=q('[data-w]');$('jN').textContent=q('[data-j]');
+}
+pagesEl.addEventListener('input',e=>{
+  const t=e.target;if(!t.matches('input.f'))return;
+  state[t.dataset.k]=t.value;
+  pagesEl.querySelectorAll(`input[data-k="${t.dataset.k}"]`).forEach(o=>{if(o!==t)o.value=t.value});
+  save();
+});
+pagesEl.addEventListener('click',e=>{
+  const c=e.target.closest('.ci');
+  if(c){const k=c.dataset.k,on=!state[k];
+    if(on&&c.dataset.g)pagesEl.querySelectorAll(`.ci[data-g="${c.dataset.g}"]`).forEach(o=>{if(o!==c){state[o.dataset.k]=false;boxCh(o,false)}});
+    state[k]=on;boxCh(c,on);calc();save();return}
+  const s=e.target.closest('.sig');if(s){openSig(s);return}
+  const p=e.target.closest('[data-pick]');if(p){openCal(p);return}
+});
+pagesEl.addEventListener('keydown',e=>{if(e.target.matches('input.ds')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openCal(e.target)}});
+
+/* ---------- dialogs ---------- */
+const show=(id,on)=>$(id).classList.toggle('show',on);
+function ask(t,p){return new Promise(r=>{$('askT').textContent=t;$('askP').textContent=p;show('askOv',true);
+  const done=v=>{show('askOv',false);$('aOk').onclick=$('aNo').onclick=null;r(v)};$('aOk').onclick=()=>done(true);$('aNo').onclick=()=>done(false)})}
+
+/* signature pad */
+const pad=$('pad'),pc=pad.getContext('2d');let sigEl=null,drawn=false,last=null;
+function sizePad(){const r=pad.getBoundingClientRect(),d=devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;pc.setTransform(d,0,0,d,0,0);pc.lineWidth=2.6;pc.lineCap=pc.lineJoin='round';pc.strokeStyle='#000';drawn=false}
+function openSig(el){sigEl=el;const lbl=(el.parentElement.textContent.split('：')[0]||'簽名').trim();$('sigT').textContent=(lbl.length<20?lbl:'簽名')+'（請在框內簽名）';show('sigOv',true);sizePad()}
+const pt=e=>{const r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);last=pt(e);pc.beginPath();pc.arc(last[0],last[1],1.2,0,7);pc.fill();drawn=true});
+pad.addEventListener('pointermove',e=>{if(!last)return;const p=pt(e);pc.beginPath();pc.moveTo(last[0],last[1]);pc.lineTo(p[0],p[1]);pc.stroke();last=p});
+['pointerup','pointercancel'].forEach(x=>pad.addEventListener(x,()=>last=null));
+$('sClr').onclick=sizePad;
+$('sNo').onclick=()=>show('sigOv',false);
+$('sDel').onclick=()=>{delete state[sigEl.dataset.k];paintSig(sigEl);save();show('sigOv',false)};
+$('sOk').onclick=()=>{if(drawn){state[sigEl.dataset.k]=trim(pad);paintSig(sigEl);save()}show('sigOv',false)};
+function trim(cv){const w=cv.width,h=cv.height,d=pc.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const m=6,o=document.createElement('canvas');x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w,x1+m);y1=Math.min(h,y1+m);
+  const sc=Math.min(1,120/(y1-y0));o.width=Math.max(1,(x1-x0)*sc);o.height=Math.max(1,(y1-y0)*sc);
+  o.getContext('2d').drawImage(cv,x0,y0,x1-x0,y1-y0,0,0,o.width,o.height);return o.toDataURL('image/png')}
+
+/* calendar */
+let calT=null;const cY=$('cY'),cM=$('cM');
+for(let y=new Date().getFullYear()+2;y>=1900;y--)cY.add(new Option(`民國${y-1911}年（${y}）`,y));
+for(let m=1;m<=12;m++)cM.add(new Option(m+'月',m));
+function openCal(el){calT=el;const n=new Date();let y=n.getFullYear(),m=n.getMonth()+1;
+  if(el.dataset.pick==='slot'){const v=(state[el.dataset.k]||'').split('/');if(v.length===3){y=+v[0]+1911;m=+v[1]}}
+  else{const k=el.dataset.t,yy=+state[k+'y'];if(yy){y=el.dataset.pick==='ad'?yy:yy+1911;m=+state[k+'m']||m}else if(el.dataset.pick==='ad'){y=1950}}
+  cY.value=y;cM.value=m;drawCal();show('calOv',true)}
+function drawCal(){const y=+cY.value,m=+cM.value,f=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),t=new Date();
+  let h='日一二三四五六'.split('').map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(f);
+  for(let d=1;d<=n;d++)h+=`<button data-d="${d}"${t.getFullYear()===y&&t.getMonth()+1===m&&t.getDate()===d?' class="td"':''}>${d}</button>`;$('cD').innerHTML=h}
+cY.onchange=cM.onchange=drawCal;
+function setDate(y,m,d){const el=calT;
+  if(el.dataset.pick==='slot'){state[el.dataset.k]=y?`${y-1911}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`:''}
+  else{const k=el.dataset.t;state[k+'y']=y?String(el.dataset.pick==='ad'?y:y-1911):'';state[k+'m']=y?String(m):'';state[k+'d']=y?String(d):''}
+  paint();save();show('calOv',false)}
+$('cD').onclick=e=>{const b=e.target.closest('button');if(b)setDate(+cY.value,+cM.value,+b.dataset.d)};
+$('cToday').onclick=()=>{const t=new Date();setDate(t.getFullYear(),t.getMonth()+1,t.getDate())};
+$('cClr').onclick=()=>setDate(0);$('cNo').onclick=()=>show('calOv',false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['sigOv','calOv'].forEach(i=>show(i,false))});
+
+/* ---------- mode ---------- */
+let mode='full';
+function setMode(m){mode=m;document.body.classList.toggle('consent',m==='consent');$('tFull').setAttribute('aria-selected',m==='full');$('tCon').setAttribute('aria-selected',m==='consent');
+  if(location.hash!=='#'+m)history.replaceState(null,'','#'+m)}
+$('tFull').onclick=()=>setMode('full');$('tCon').onclick=()=>setMode('consent');
+addEventListener('hashchange',()=>setMode(location.hash==='#consent'?'consent':'full'));
+
+/* zoom for narrow screens */
+const fit=()=>pagesEl.style.setProperty('--z',Math.min(1,(innerWidth-16)/794).toFixed(3));fit();addEventListener('resize',fit);
+
+/* ---------- export clone ---------- */
+const visPages=()=>[...pagesEl.querySelectorAll('.page')].filter(p=>mode==='full'||p.dataset.c);
+function buildExport(){
+  const ex=$('ex');ex.innerHTML='';
+  visPages().forEach(p=>{const c=p.cloneNode(true);c.removeAttribute('id');
+    c.querySelectorAll('.noexp').forEach(n=>n.remove());
+    c.querySelectorAll('input.f').forEach(i=>{const s=document.createElement('span');s.className='fv';s.textContent=state[i.dataset.k]||'';s.style.minWidth=i.style.width;s.dataset.w=parseFloat(i.style.width)||80;i.replaceWith(s)});
+    c.querySelectorAll('.sig').forEach(s=>{if(!s.querySelector('img')){s.textContent='';s.className='fv';s.style.minWidth='170px';s.dataset.w=170}});
+    ex.append(c)});
+  return [...ex.children];
+}
+const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('無法載入元件'));document.head.append(s)});
+const busy=(t,p='')=>{$('busyT').textContent=t;$('busyP').textContent=p;show('busy',!!t)};
+const fname=ext=>{const n=(state.h_name||'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'未填姓名',d=new Date();
+  return `${mode==='consent'?'同意書':'失智個案管理資料本'}_${n}_${d.getFullYear()-1911}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.${ext}`};
+
+let dl=null;
+const anchorSave=async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}};
+async function saveFile(filename,data){
+  if(!dl){msg('這個檢視無法下載檔案，請在 claude.ai 開啟此頁再試。');return}
+  try{await dl.save({filename,data});msg('已下載：'+filename)}
+  catch(e){msg(e&&e.code==='declined'?'已取消下載。':'下載未完成（'+(e&&e.code||e)+'）')}
+}
+
+async function makePdf(){
+  busy('產生 PDF 中…','載入元件');
+  try{
+    await Promise.all([loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
+    await document.fonts.ready;
+    const ps=buildExport();const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
+    for(let i=0;i<ps.length;i++){busy('產生 PDF 中…',`第 ${i+1} / ${ps.length} 頁`);
+      const cv=await html2canvas(ps[i],{scale:1.8,backgroundColor:'#fff',scrollX:0,scrollY:0,windowWidth:794});
+      if(i)pdf.addPage();const r=cv.height/cv.width,W=210,H=297;let w=W,h=W*r;if(h>H){h=H;w=H/r}
+      pdf.addImage(cv.toDataURL('image/jpeg',0.88),'JPEG',(W-w)/2,0,w,h)}
+    const blob=pdf.output('blob');busy('');$('ex').innerHTML='';
+    await saveFile(fname('pdf'),blob);
+  }catch(e){busy('');msg('PDF 產生失敗：'+e.message)}
+}
+
+/* ---------- DOCX writer (from rendered export pages) ---------- */
+const X=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const BL=/^(DIV|P|H[1-6]|SECTION|TABLE)$/;
+const cs=e=>getComputedStyle(e);
+const isBlock=n=>n.nodeType===1&&BL.test(n.tagName)&&!cs(n).display.startsWith('inline');
+const hasBlock=e=>[...e.children].some(isBlock);
+const tw=px=>Math.round(px*15);
+let imgs=[],dpr=0;
+function rpr(el,ul,sym){const s=cs(el),sz=Math.round(parseFloat(s.fontSize)*1.5),b=+s.fontWeight>=600;
+  return `<w:rPr>${sym?'<w:rFonts w:ascii="Segoe UI Symbol" w:hAnsi="Segoe UI Symbol" w:eastAsia="Segoe UI Symbol" w:cs="Segoe UI Symbol"/>':''}${b?'<w:b/>':''}${ul?'<w:u w:val="single"/>':''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`}
+function segs(n,out,ul){
+  if(n.nodeType===3){const t=n.textContent.replace(/[ \t\n\r]+/g,' ');if(t)out.push({t,el:n.parentElement,ul});return}
+  if(n.nodeType!==1||cs(n).display==='none')return;
+  if(n.tagName==='BR'){out.push({br:1});return}
+  if(n.tagName==='IMG'){const r=n.getBoundingClientRect();out.push({img:n.src,w:r.width,h:r.height});return}
+  if(n.classList.contains('fv')){const v=n.textContent,est=[...v].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:.55),0),fs=parseFloat(cs(n).fontSize),pad=Math.max(v?1:2,Math.round((+n.dataset.w)/fs-est));
+    out.push({t:(v?'\u3000':'')+v+'\u3000'.repeat(pad)+'\u200B',el:n,ul:1,keep:1});return}
+  const u=ul||n.tagName==='U';n.childNodes.forEach(c=>segs(c,out,u));
+  if(n.classList.contains('ci'))out.push({t:' ',el:n,ul:false});
+}
+function para(block,nodes,inCell){
+  const s=cs(block),out=[];nodes.forEach(n=>segs(n,out,false));
+  // trim
+  const tx=out.filter(o=>o.t!=null&&!o.keep);
+  if(out.length&&out[0].t!=null&&!out[0].keep)out[0].t=out[0].t.replace(/^ +/,'');
+  const L=out[out.length-1];if(L&&L.t!=null&&!L.keep)L.t=L.t.replace(/ +$/,'');
+  const jc={center:'center',right:'right',end:'right',justify:'both'}[s.textAlign]||'left';
+  const pl=inCell?0:parseFloat(s.paddingLeft)+parseFloat(s.marginLeft),ti=parseFloat(s.textIndent)||0;
+  const ind=(pl||ti)?`<w:ind w:left="${tw(pl)}" ${ti<0?`w:hanging="${tw(-ti)}"`:`w:firstLine="${tw(ti)}"`}/>`:'';
+  const sb=inCell?0:parseFloat(s.marginTop)||0,sa=inCell?0:parseFloat(s.marginBottom)||0;
+  const sz=Math.round(parseFloat(s.fontSize)*1.5);
+  const lh=parseFloat(s.lineHeight)||parseFloat(s.fontSize)*1.3;
+  let x=`<w:p><w:pPr><w:spacing w:before="${tw(sb)}" w:after="${tw(sa)}" w:line="${tw(lh*0.92)}" w:lineRule="atLeast"/>${ind}<w:jc w:val="${jc}"/><w:rPr><w:sz w:val="${sz}"/></w:rPr></w:pPr>`;
+  for(const o of out){
+    if(o.br)x+='<w:r><w:br/></w:r>';
+    else if(o.img){const id=imgs.length+1;imgs.push(o.img);const cx=Math.round(o.w*9525),cy=Math.round(o.h*9525);
+      x+=`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="sig${id}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="sig${id}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImg${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`}
+    else if(o.t)o.t.split(/([☐☑])/).forEach(p=>{if(p)x+=`<w:r>${rpr(o.el,o.ul,/[☐☑]/.test(p))}<w:t xml:space="preserve">${X(p)}</w:t></w:r>`});
+  }
+  return x+'</w:p>';
+}
+function blocks(el,inCell){
+  let out='',run=[],lastT=false;
+  const flush=()=>{if(run.some(n=>n.nodeType!==3||n.textContent.trim())){out+=para(el,run,inCell);lastT=false}run=[]};
+  for(const n of el.childNodes){
+    if(n.nodeType===1&&cs(n).display==='none')continue;
+    if(n.nodeType===1&&n.tagName==='TABLE'){flush();const mt=parseFloat(cs(n).marginTop)||0,mb=parseFloat(cs(n).marginBottom)||0,gap=h=>`<w:p><w:pPr><w:spacing w:before="${tw(h)}" w:after="0" w:line="40" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>`;
+      if(lastT||mt)out+=gap(mt);out+=tbl(n);lastT=true;if(mb){out+=gap(mb);lastT=false}}
+    else if(isBlock(n)){flush();out+=hasBlock(n)?blocks(n,false):para(n,[...n.childNodes],false);lastT=false}
+    else run.push(n);
+  }
+  flush();return out;
+}
+function bord(s,side,S){const st=s[`border${S}Style`],w=parseFloat(s[`border${S}Width`]);return st==='none'||!w?`<w:${side} w:val="nil"/>`:`<w:${side} w:val="single" w:sz="${Math.max(4,Math.round(w*6))}" w:space="0" w:color="000000"/>`}
+function tcPr(td,w,span,vm){const s=cs(td),bg=s.backgroundColor,m=bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/),
+  fill=m&&(m[4]===undefined||+m[4]>0)&&!(m[1]==255&&m[2]==255&&m[3]==255)?[m[1],m[2],m[3]].map(v=>(+v).toString(16).padStart(2,'0')).join(''):'';
+  return `<w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:''}${vm||''}<w:tcBorders>${bord(s,'top','Top')}${bord(s,'left','Left')}${bord(s,'bottom','Bottom')}${bord(s,'right','Right')}</w:tcBorders>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}<w:vAlign w:val="${{top:'top',bottom:'bottom'}[s.verticalAlign]||'center'}"/></w:tcPr>`}
+function tbl(t){
+  const tr=t.getBoundingClientRect(),rows=[...t.rows],ed=[];
+  rows.forEach(r=>[...r.cells].forEach(c=>{const b=c.getBoundingClientRect();ed.push(b.left-tr.left,b.right-tr.left)}));
+  ed.sort((a,b)=>a-b);const E=[];ed.forEach(x=>{if(!E.length||x-E[E.length-1]>2)E.push(x)});
+  const ix=x=>{let bi=0;E.forEach((e,i)=>{if(Math.abs(e-x)<Math.abs(E[bi]-x))bi=i});return bi};
+  const gw=E.slice(1).map((e,i)=>tw(e-E[i]));
+  const host=t.closest('.page').getBoundingClientRect();const ind=tw(tr.left-host.left-48);
+  let act=[],x='';
+  for(const r of rows){
+    const items=[];
+    act.forEach(a=>items.push({s:a.s,e:a.e,cont:a}));
+    const fresh=[];
+    [...r.cells].forEach(c=>{const b=c.getBoundingClientRect(),s=ix(b.left-tr.left),e=ix(b.right-tr.left);items.push({s,e,c});if(c.rowSpan>1)fresh.push({s,e,c,left:c.rowSpan-1})});
+    items.sort((a,b)=>a.s-b.s);
+    let rx=`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${tw(r.getBoundingClientRect().height)}" w:hRule="atLeast"/></w:trPr>`;
+    for(const it of items){const w=gw.slice(it.s,it.e).reduce((a,b)=>a+b,0),sp=it.e-it.s;
+      if(it.cont)rx+=`<w:tc>${tcPr(it.cont.c,w,sp,'<w:vMerge/>')}<w:p/></w:tc>`;
+      else{let inner=hasBlock(it.c)?blocks(it.c,true):para(it.c,[...it.c.childNodes],true);if(!inner.endsWith('</w:p>'))inner+='<w:p/>';
+        rx+=`<w:tc>${tcPr(it.c,w,sp,it.c.rowSpan>1?'<w:vMerge w:val="restart"/>':'')}${inner}</w:tc>`}}
+    x+=rx+'</w:tr>';
+    act=act.filter(a=>--a.left>0).concat(fresh);
+  }
+  return `<w:tbl><w:tblPr><w:tblW w:w="${tw(tr.width)}" w:type="dxa"/><w:tblInd w:w="${ind}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="15" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="15" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${gw.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${x}</w:tbl>`;
+}
+async function makeDocx(){
+  busy('產生 Word 檔中…','載入元件');
+  try{
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');await document.fonts.ready;
+    const ps=buildExport();imgs=[];
+    const brk='<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr><w:r><w:rPr><w:sz w:val="2"/></w:rPr><w:br w:type="page"/></w:r></w:p>';
+    const body=ps.map((p,i)=>(i?brk:'')+blocks(p,false)).join('');
+    const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+    const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    const doc=`${H}<w:document ${NS}><w:body>${body}<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p><w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="600" w:right="720" w:bottom="500" w:left="720" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    const styles=`${H}<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="新細明體" w:cs="Times New Roman"/><w:kern w:val="2"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
+    const z=new JSZip();
+    z.file('[Content_Types].xml',`${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`);
+    z.file('_rels/.rels',`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+    z.file('word/_rels/document.xml.rels',`${H}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rSty" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${imgs.map((_,i)=>`<Relationship Id="rImg${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/sig${i+1}.png"/>`).join('')}</Relationships>`);
+    z.file('word/document.xml',doc);z.file('word/styles.xml',styles);
+    imgs.forEach((src,i)=>z.file(`word/media/sig${i+1}.png`,src.split(',')[1],{base64:true}));
+    const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    busy('');$('ex').innerHTML='';
+    await saveFile(fname('docx'),blob);
+  }catch(e){busy('');msg('Word 檔產生失敗：'+e.message)}
+}
+window.__exp={makeDocx,makePdf,buildExport,blocks,get state(){return state},set state(v){state=v;paint()},setMode,saveFile:(f)=>saveFile=f};
+
+/* ---------- buttons ---------- */
+$('bPdf').onclick=makePdf;$('bDoc').onclick=makeDocx;
+$('bSave').onclick=()=>{const n=(state.h_name||'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'未填姓名';saveFile(`個案資料_${n}.json`,JSON.stringify({v:1,state},null,1))};
+$('bOpen').onclick=()=>$('fOpen').click();
+$('fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j||typeof j.state!=='object')throw 0;
+    if(Object.keys(state).length&&!(await ask('開啟資料檔','目前頁面上的內容會被取代，確定要開啟？')))return;
+    state=j.state;paint();save();msg('已開啟：'+f.name)}catch(_){msg('這不是本表單的資料檔。')}};
+$('bClr').onclick=async()=>{if(await ask('清空表單','所有填寫內容與簽名都會清除，且無法復原。要先「存成資料檔」嗎？若已存好，按確定清空。')){state={};paint();save();msg('已清空。')}};
+
+/* ---------- boot ---------- */
+const hot=window.claude?.hot;
+function start(d){state=(d&&d.state)||store.get()||{};paint();setMode(location.hash==='#consent'?'consent':'full');hot?.snapshot?.(()=>({state}))}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+(async()=>{if(!window.claude?.use){dl={save:anchorSave};return}
+  try{dl=await window.claude.use('downloads')}catch(e){dl=null}
+  if(!dl){['bPdf','bDoc','bSave'].forEach(i=>$(i).disabled=true);msg('這個檢視無法下載檔案（請在 claude.ai 開啟此頁）。仍可填寫，內容會暫存在本機瀏覽器。')}})();
+}
+</script>
+</body>
+</html>
