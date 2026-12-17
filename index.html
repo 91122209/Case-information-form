@@ -11,7 +11,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--bar:light-dark(#f6f4f1,#24211e);--ink:light-dark(#1a1714,#ece8e3);--mut:light-dark(#6b645c,#a49c93);--acc:#c8371e;--line:light-dark(#cfc9c1,#3a3530)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+#wrap{overflow-x:clip}
 button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -20,14 +21,14 @@ button{font:inherit;cursor:pointer}
 <style>
 .bar{position:sticky;top:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .bar h1{font-size:18px;margin:0;font-weight:700}
-.tabs{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;gap:12px}
 .tabs[hidden],.subs[hidden]{display:none}
 .subs{display:flex;flex-wrap:wrap;gap:10px;width:100%}
 .subs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:8px 16px;min-height:42px}
 .subs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .subs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.tabs button{border:0;background:transparent;color:var(--ink);padding:8px 14px;min-height:40px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bar)}
+.tabs button{border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:8px 18px;min-height:42px}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bar)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px}
 .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -38,9 +39,9 @@ button{font:inherit;cursor:pointer}
 #pages{width:794px;margin:0 auto;zoom:var(--z,1)}
 </style>
 <header class="bar">
-  <h1 id="h1">失智共照個案基本資料</h1>
+  <h1 id="h1">失智共照基本資料</h1>
   <div class="tabs" role="tablist">
-    <button id="tFull" role="tab" aria-selected="true">完整個案基本資料</button>
+    <button id="tFull" role="tab" aria-selected="true">完整個案資料填寫</button>
     <button id="tCon" role="tab" aria-selected="false">單純只有同意書</button>
   </div>
   <div class="subs" id="sub" role="tablist" hidden>
@@ -69,7 +70,7 @@ button{font:inherit;cursor:pointer}
 .g td.sh{background:#e6e6e6;font-weight:700;text-align:center}
 .hd td{padding:0;vertical-align:bottom}
 .cg td{white-space:nowrap;padding:1px 0}
-.hd .org{font-size:9pt;line-height:1.3;text-align:center;color:#333}
+.hd .org{font-size:8pt;white-space:nowrap;text-align:right;vertical-align:middle;color:#000}
 .r{text-align:right}.c{text-align:center}.b{font-weight:700}
 .ttl{font-size:18pt;font-weight:700;text-align:center;margin:16px 0 12px!important}
 .big{font-size:34px;font-weight:700;text-align:center;margin:10px 0 70px!important;letter-spacing:4px}
@@ -107,7 +108,23 @@ input.ds{cursor:pointer;text-align:center}
 .dlg h2{font-size:17px;margin:0 0 10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .row .sp1{flex:1}
-#pad{width:100%;height:240px;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;display:block}
+#pad{width:100%;height:260px;background:#fff;border:2px solid var(--line);border-radius:8px;touch-action:none;display:block}
+.sigd{display:flex;flex-direction:column}
+.sigtop{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sigtop h2{margin:0;font-size:20px}
+.sighint{margin:6px 0 8px;font-size:14px;color:var(--mut)}
+#sRot{display:none}
+@media (max-width:900px),(max-height:560px){
+  #sigOv{padding:0}
+  #sigOv .sigd{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:10px}
+  #sigOv #pad{flex:1;height:auto;min-height:120px}
+  #sigOv .row{margin-top:8px}
+}
+@media (orientation:portrait) and (max-width:900px){#sRot{display:inline-block}}
+@media (orientation:landscape){.sighint{display:none}}
+#sigOv.rot .sigd{position:fixed;top:0;left:100vw;width:100dvh;height:100vw;max-height:none;border-radius:0;padding:10px;transform-origin:0 0;transform:rotate(90deg)}
+#sigOv.rot #pad{flex:1;height:auto}
+#sigOv.rot .sighint{display:none}
 .cal select{font-size:16px;padding:6px;border-radius:6px;min-height:40px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
 .days b{font-size:12px;text-align:center;color:var(--mut);font-weight:400}
@@ -115,8 +132,9 @@ input.ds{cursor:pointer;text-align:center}
 .days button.td{border-color:var(--acc);color:var(--acc);font-weight:700}
 #busy .dlg{text-align:center}
 </style>
-<div class="ov" id="sigOv"><div class="dlg">
-  <h2 id="sigT">簽名</h2>
+<div class="ov" id="sigOv"><div class="dlg sigd">
+  <div class="sigtop"><h2 id="sigT">簽名</h2><button class="btn" id="sRot">轉成橫向</button></div>
+  <p class="sighint" id="sigHint">手機直拿時，可以把手機轉成橫向，或按「轉成橫向」，簽名區會變大。</p>
   <canvas id="pad"></canvas>
   <div class="row"><button class="btn" id="sClr">重寫</button><button class="btn" id="sDel">刪除此簽名</button><span class="sp1"></span><button class="btn" id="sNo">取消</button><button class="btn p" id="sOk">確定</button></div>
 </div></div>
@@ -149,7 +167,7 @@ const RG=(lbl,h)=>`<span data-reqg="${lbl}">${h}</span>`;
 const D=(era='roc',req='')=>{const k=K();return `<span${req?` data-reqd="${req}"`:''}>${era=='ad'?'西元':'中華民國'}<input class="f" data-k="${k}y" style="width:56px" data-w="before:${era=='ad'?'西元':'民國'}>年">年<input class="f" data-k="${k}m" style="width:40px" data-w="before:月">月<input class="f" data-k="${k}d" style="width:40px" data-w="before:日">日<button class="pk noexp" data-pick="${era}" data-t="${k}">選日期</button></span>`};
 const BIGD=(req='')=>{const k=K();return `<p class="sp c" style="letter-spacing:6px;margin-top:22px"${req?` data-reqd="${req}"`:''}>中華民國<input class="f" data-k="${k}y" style="width:64px;letter-spacing:0" data-w="before:中華民國>年">年<input class="f" data-k="${k}m" style="width:48px;letter-spacing:0" data-w="before:月">月<input class="f" data-k="${k}d" style="width:48px;letter-spacing:0" data-w="before:日">日<button class="pk noexp" data-pick="roc" data-t="${k}" style="letter-spacing:0">選日期</button></p>`};
 const DS=(w=110,loc='',fmt='')=>`<input class="f ds" readonly data-k="${K()}" data-pick="slot"${fmt?` data-fmt="${fmt}"`:''}${loc?` data-w="${loc}"`:''} style="width:${w}px" placeholder="選日期">`;
-const HDR=`<table class="hd"><tr><td style="width:36%;white-space:nowrap">病歷號：<input class="f" data-k="h_no" style="width:130px"></td><td class="org">高雄市立聯合醫院(高雄榮民總經營管理)<br>失智共同照護中心　114年11月修正</td><td style="width:36%"></td></tr><tr><td style="white-space:nowrap">姓名：<input class="f" data-k="h_name" style="width:130px"></td><td></td><td class="r" style="white-space:nowrap">個案編號：<input class="f" data-k="h_id" style="width:130px"></td></tr></table>`;
+const HDR=`<table class="hd"><tr><td style="white-space:nowrap;width:1%">病歷號：<input class="f" data-k="h_no" style="width:120px"></td><td class="org" colspan="2">高高雄市立聯合醫院(高雄榮民總經營管理)失智共同照護中心　　114年11月修正</td></tr><tr><td style="white-space:nowrap">姓名：<input class="f" data-k="h_name" style="width:120px"></td><td></td><td class="r" style="white-space:nowrap;width:1%">個案編號：<input class="f" data-k="h_id" style="width:130px"></td></tr></table>`;
 const pages=[];
 const pg=(id,consent,fn,hdr=true,an='')=>{P=id;N=0;pages.push(`<section class="page" id="${id}"${consent?` data-c="${consent}"`:''}${an?` data-a="${an}"`:''}>${hdr?HDR:''}${fn()}</section>`)};
 const vt=s=>[...s].join('<br>');
@@ -405,18 +423,27 @@ const show=(id,on)=>$(id).classList.toggle('show',on);
 function ask(t,p,ok='確定',no='取消'){return new Promise(r=>{$('askT').textContent=t;$('askP').textContent=p;$('aOk').textContent=ok;$('aNo').textContent=no;show('askOv',true);
   const done=v=>{show('askOv',false);$('aOk').onclick=$('aNo').onclick=null;r(v)};$('aOk').onclick=()=>done(true);$('aNo').onclick=()=>done(false)})}
 
-/* signature pad */
-const pad=$('pad'),pc=pad.getContext('2d');let sigEl=null,drawn=false,last=null;
-function sizePad(){const r=pad.getBoundingClientRect(),d=devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;pc.setTransform(d,0,0,d,0,0);pc.lineWidth=2.6;pc.lineCap=pc.lineJoin='round';pc.strokeStyle='#000';drawn=false}
-function openSig(el){sigEl=el;const lbl=(el.parentElement.textContent.split('：')[0]||'簽名').trim();$('sigT').textContent=(lbl.length<20?lbl:'簽名')+'（請在框內簽名）';show('sigOv',true);sizePad()}
-const pt=e=>{const r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);last=pt(e);pc.beginPath();pc.arc(last[0],last[1],1.2,0,7);pc.fill();drawn=true});
-pad.addEventListener('pointermove',e=>{if(!last)return;const p=pt(e);pc.beginPath();pc.moveTo(last[0],last[1]);pc.lineTo(p[0],p[1]);pc.stroke();last=p});
-['pointerup','pointercancel'].forEach(x=>pad.addEventListener(x,()=>last=null));
-$('sClr').onclick=sizePad;
-$('sNo').onclick=()=>show('sigOv',false);
-$('sDel').onclick=()=>{delete state[sigEl.dataset.k];paintSig(sigEl);save();show('sigOv',false)};
-$('sOk').onclick=()=>{if(drawn){state[sigEl.dataset.k]=trim(pad);paintSig(sigEl);save();refreshMiss()}show('sigOv',false)};
+/* signature pad (works upright or turned sideways) */
+const pad=$('pad'),pc=pad.getContext('2d');let sigEl=null,strokes=[],curS=null,cw=0;
+function redraw(){pc.clearRect(0,0,pad.width,pad.height);for(const st of strokes){pc.beginPath();pc.moveTo(st[0][0],st[0][1]);if(st.length<2)pc.lineTo(st[0][0]+.5,st[0][1]+.5);for(const q of st)pc.lineTo(q[0],q[1]);pc.stroke()}}
+function sizePad(keep){const d=devicePixelRatio||1,w=pad.offsetWidth,h=pad.offsetHeight;if(!w||!h)return;
+  if(keep&&cw){const k=w/cw;strokes=strokes.map(st=>st.map(([x,y])=>[x*k,y*k]))}else if(!keep)strokes=[];
+  cw=w;pad.width=Math.round(w*d);pad.height=Math.round(h*d);pc.setTransform(d,0,0,d,0,0);pc.lineWidth=3;pc.lineCap=pc.lineJoin='round';pc.strokeStyle='#000';redraw()}
+const isRot=()=>$('sigOv').classList.contains('rot');
+function setRot(on){$('sigOv').classList.toggle('rot',on);$('sRot').textContent=on?'轉回直向':'轉成橫向';requestAnimationFrame(()=>sizePad(true))}
+function openSig(el){sigEl=el;const lbl=(el.parentElement.textContent.split('：')[0]||'簽名').trim();$('sigT').textContent=(lbl.length<20?lbl:'簽名')+'（請在框內簽名）';
+  $('sigOv').classList.remove('rot');$('sRot').textContent='轉成橫向';show('sigOv',true);cw=0;requestAnimationFrame(()=>sizePad(false))}
+const pt=e=>{const r=pad.getBoundingClientRect();return isRot()?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]};
+pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);curS=[pt(e)];strokes.push(curS);redraw()});
+pad.addEventListener('pointermove',e=>{if(!curS)return;const q=pt(e),l=curS[curS.length-1];pc.beginPath();pc.moveTo(l[0],l[1]);pc.lineTo(q[0],q[1]);pc.stroke();curS.push(q)});
+['pointerup','pointercancel'].forEach(x=>pad.addEventListener(x,()=>curS=null));
+addEventListener('resize',()=>{if($('sigOv').classList.contains('show'))requestAnimationFrame(()=>sizePad(true))});
+$('sRot').onclick=()=>setRot(!isRot());
+$('sClr').onclick=()=>{strokes=[];redraw()};
+const closeSig=()=>{show('sigOv',false);$('sigOv').classList.remove('rot')};
+$('sNo').onclick=closeSig;
+$('sDel').onclick=()=>{delete state[sigEl.dataset.k];paintSig(sigEl);save();closeSig()};
+$('sOk').onclick=()=>{if(strokes.length){state[sigEl.dataset.k]=trim(pad);paintSig(sigEl);save();refreshMiss()}closeSig()};
 function trim(cv){const w=cv.width,h=cv.height,d=pc.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   const m=6,o=document.createElement('canvas');x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w,x1+m);y1=Math.min(h,y1+m);
@@ -446,12 +473,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')['sigOv','calOv'].fo
 
 /* ---------- mode ---------- */
 let mode='full';
-const MODES={full:'完整個案基本資料填寫',c1:'失智共同照護中心個案服務申請書',c2:'知情同意書（個案）',c3:'知情同意書（照顧者）'};
+const MODES={full:'失智共照基本資料',c1:'失智共同照護中心個案服務申請書',c2:'知情同意書（個案）',c3:'知情同意書（照顧者）'};
 function setMode(m){if(!MODES[m])m='full';mode=m;
   pagesEl.querySelectorAll('.page').forEach(p=>p.style.display=m==='full'||p.dataset.c===m?'':'none');
   $('tFull').setAttribute('aria-selected',m==='full');$('tCon').setAttribute('aria-selected',m!=='full');$('sub').hidden=m==='full';
   $('sub').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
-  $('h1').textContent=m==='full'?'完整個案基本資料填寫':'單純只有同意書';
+  $('h1').textContent=m==='full'?'失智共照基本資料':'單純只有同意書';
   if(location.hash!=='#'+m)history.replaceState(null,'','#'+m);scrollTo(0,0)}
 $('tFull').onclick=()=>setMode('full');$('tCon').onclick=()=>setMode(mode==='full'?'c1':mode);
 $('sub').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
@@ -459,7 +486,7 @@ const hashMode=()=>{const h=location.hash.slice(1);return h==='consent'?'c1':h};
 addEventListener('hashchange',()=>setMode(hashMode()));
 
 /* zoom for narrow screens */
-const fit=()=>pagesEl.style.setProperty('--z',Math.min(1,(innerWidth-16)/794).toFixed(3));fit();addEventListener('resize',fit);
+const fit=()=>{const w=Math.min(innerWidth,document.documentElement.clientWidth||innerWidth,(screen&&screen.width)||innerWidth);pagesEl.style.setProperty('--z',Math.min(1,(w-16)/794).toFixed(3))};fit();addEventListener('resize',fit);
 
 /* ---------- export clone ---------- */
 const visPages=()=>[...pagesEl.querySelectorAll('.page')].filter(p=>mode==='full'||p.dataset.c===mode);
